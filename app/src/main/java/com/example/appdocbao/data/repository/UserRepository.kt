@@ -1,12 +1,12 @@
 package com.example.appdocbao.data.repository
 
 import android.content.Context
+import android.util.Log
 import com.example.appdocbao.data.local.AppDatabase
 import com.example.appdocbao.data.model.User
 import com.example.appdocbao.data.model.UserRequest
 import com.example.appdocbao.data.remote.RetrofitClient
 import com.example.appdocbao.utils.toEntity
-import okhttp3.Response
 import java.io.IOException
 
 class UserRepository(private val context: Context) {
@@ -30,6 +30,7 @@ class UserRepository(private val context: Context) {
     suspend fun postUser(user: UserRequest) {
         try {
             val response = api.postUser(user)
+            Log.d("POST_USER", response.body().toString())
             if(response.isSuccessful && response.body() != null){
                 dao.insertUser(response.body()!!.toEntity())
             }else{
