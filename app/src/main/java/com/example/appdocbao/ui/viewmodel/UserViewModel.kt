@@ -14,8 +14,8 @@ import com.example.appdocbao.data.remote.RetrofitClient
 import com.example.appdocbao.data.remote.UploadRetrofit
 import com.example.appdocbao.data.repository.UploadRepository
 import com.example.appdocbao.data.repository.UserRepository
+import com.example.appdocbao.utils.ImageHelper
 import com.example.appdocbao.utils.toUser
-import com.example.appdocbao.utils.uriToMultipart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,10 +25,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.Dispatcher
 
-class UserViewModel(application: Application) : AndroidViewModel(application) {
+class UserViewModel @JvmOverloads constructor(
+    application: Application,
+    private val repository: UserRepository = UserRepository(application),
+    private val uploadRepo: UploadRepository = UploadRepository(),
+    private val imageHelper: ImageHelper = ImageHelper(application)
+) : AndroidViewModel(application) {
 
-    private val repository = UserRepository(application)
-    private val uploadRepo = UploadRepository()
 
     private val _userState = MutableStateFlow<UiState<List<User>>>(UiState.Loading)
     val userState: StateFlow<UiState<List<User>>> = _userState.asStateFlow()
@@ -50,32 +53,27 @@ class UserViewModel(application: Application) : AndroidViewModel(application) {
     fun postUserWithImage(name: String, imageUri: Uri) {
         viewModelScope.launch {
             try {
-                // Bước 1: Upload ảnh
-                val imagePart = uriToMultipart(getApplication(), imageUri)
+                val imagePart = imageHelper.uriToMultipart(imageUri)
 
-                // Lấy link ảnh từ Server trả về
                 val serverImageUrl = uploadRepo.uploadImage(imagePart)
-
-                // LOG RA ĐỂ KIỂM TRA NGAY LẬP TỨC
-                Log.d("CHECK_LINK", "Link ảnh nhận được là: $serverImageUrl")
-
                 if (serverImageUrl != null) {
-                    // Bước 2: Tạo User với link ảnh vừa nhận được
                     val userRequest = UserRequest(
                         name = name,
-                        avatar = serverImageUrl, // <--- PHẢI LÀ BIẾN NÀY
+                        avatar = serverImageUrl,
                         createdAt = ""
                     )
 
-                    // Gửi lên Server
                     repository.postUser(userRequest)
                     Toast.makeText(getApplication(), "Thêm thành công!", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(getApplication(), "Lỗi: Server không trả về link ảnh", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        getApplication(),
+                        "Lỗi: Server không trả về link ảnh",
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
 
             } catch (e: Exception) {
-                Log.e("UploadError", e.message.toString())
             }
         }
     }

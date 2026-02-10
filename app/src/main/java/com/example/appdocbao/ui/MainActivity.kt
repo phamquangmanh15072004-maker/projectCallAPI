@@ -22,7 +22,6 @@ import com.example.appdocbao.data.remote.UploadRetrofit
 import com.example.appdocbao.databinding.ActivityMainBinding
 import com.example.appdocbao.ui.adapter.UserAdapter
 import com.example.appdocbao.ui.viewmodel.UserViewModel
-import com.example.appdocbao.utils.uriToMultipart
 import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {

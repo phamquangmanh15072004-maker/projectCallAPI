@@ -27,29 +27,4 @@ fun UserEntity.toUser(): User{
         avatar = this.avatar,
         createdAt = this.createdAt)
 }
-fun uriToMultipart(context: Context, uri: Uri): MultipartBody.Part {
-    // 1. Tạo một file tạm trong bộ nhớ cache của app
-    val contentResolver = context.contentResolver
 
-    // Lấy tên file hoặc đặt tên mặc định
-    val fileName = System.currentTimeMillis().toString() + ".jpg"
-    val tempFile = File(context.cacheDir, fileName)
-
-    // 2. Copy dữ liệu từ URI vào file tạm đó
-    val inputStream = contentResolver.openInputStream(uri)
-    val outputStream = FileOutputStream(tempFile)
-
-    inputStream?.use { input ->
-        outputStream.use { output ->
-            input.copyTo(output)
-        }
-    }
-
-    // 3. Tạo RequestBody từ file tạm
-    // Lưu ý: "image/*" là loại file, bạn có thể để cụ thể "image/jpeg" nếu muốn
-    val requestFile = tempFile.asRequestBody("image/*".toMediaTypeOrNull())
-
-    // 4. Tạo MultipartBody.Part
-    // QUAN TRỌNG: "image" phải trùng khớp với upload.single("image") ở server Node.js
-    return MultipartBody.Part.createFormData("image", tempFile.name, requestFile)
-}
